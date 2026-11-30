@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventskalender</title>
+<style>
+  body { margin:0; font-family: Georgia, serif; background:#14213d; color:#fff; text-align:center; }
+  h1 { padding:20px 10px 0; margin:0; }
+  #langs { position:absolute; top:10px; right:10px; }
+  #langs button { margin:0 2px; padding:6px 12px; background:#fca311; color:#14213d; font-weight:bold; }
+  #langs button.activo { background:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+          gap:14px; padding:20px; max-width:1000px; margin:auto; }
+  .puerta { position:relative; aspect-ratio:3/4; border-radius:10px; overflow:hidden;
+            cursor:pointer; border:3px solid #fca311; box-shadow:0 4px 10px #0008; }
+  .puerta img { width:100%; height:100%; object-fit:cover; }
+  .num { position:absolute; top:8px; left:8px; background:#fca311; color:#14213d;
+         font-weight:bold; border-radius:50%; width:34px; height:34px; line-height:34px; }
+  .cerrada img { filter:grayscale(1) brightness(.45); }
+  .cerrada::after { content:"🔒"; position:absolute; bottom:8px; right:10px; font-size:22px; }
+  #modal { display:none; position:fixed; inset:0; background:#000c; align-items:center; justify-content:center; padding:15px; }
+  #caja { background:#fffaf0; color:#222; max-width:600px; max-height:85vh; overflow:auto;
+          padding:25px; border-radius:12px; text-align:left; white-space:pre-line; }
+  #caja img { width:100%; border-radius:8px; margin-bottom:10px; }
+  #caja iframe { width:100%; height:300px; border:0; }
+  button { padding:8px 18px; border:0; background:#c1121f; color:#fff; border-radius:6px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="langs">
+  <button id="b-es" onclick="setLang('es')">ES</button>
+  <button id="b-de" onclick="setLang('de')">DE</button>
+</div>
+<h1 id="titulo"></h1>
+<p id="sub"></p>
+<div class="grid" id="grid"></div>
+<div id="modal"><div id="caja"></div></div>
+
+<script>
+// ===== CONFIGURA AQUÍ =====
+const AÑO = 2026;
+
+const UI = {
+  es: { h1:"🎄 Calendario de Adviento 🎄", sub:"Cada puerta guarda una sorpresa. ¡Solo se abre en su día!",
+        cerrar:"Cerrar", pronto:n=>`La puerta ${n} se abrirá el ${n} de diciembre 🎅`, vacia:"Esta puerta aún no tiene sorpresa." },
+  de: { h1:"🎄 Adventskalender 🎄", sub:"Hinter jeder Tür wartet eine Überraschung. Sie öffnet sich nur an ihrem Tag!",
+        cerrar:"Schließen", pronto:n=>`Tür ${n} öffnet sich am ${n}. Dezember 🎅`, vacia:"Hinter dieser Tür gibt es noch keine Überraschung." }
+};
+
+// lugar: cámbialo por el real. Cada puerta tiene versión es y de (t = título, c = contenido).
+// Opcional: audio:"audio/1.mp3" para añadir una canción en MP3.
+const puertas = [
+{ lugar:"Antigua, Guatemala 2016",
+  es:{ t:"🎵 Campana sobre campana", c:`Campana sobre campana,
+y sobre campana una,
+asómate a la ventana,
+verás al niño en la cuna.
+
+Belén, campanas de Belén,
+que los ángeles tocan,
+¿qué nuevas me traéis?` },
+  de:{ t:"🎵 Campana sobre campana (spanisches Weihnachtslied)", c:`Campana sobre campana,
+y sobre campana una,
+asómate a la ventana,
+verás al niño en la cuna.
+
+Belén, campanas de Belén,
+que los ángeles tocan,
+¿qué nuevas me traéis?
+
+(Glocke über Glocke, und über der Glocke noch eine. Schau aus dem Fenster, du siehst das Kind in der Krippe. Glocken von Bethlehem, die die Engel läuten, welche Neuigkeiten bringt ihr mir?)` } },
+
+{ lugar:"Siena, Italia 2026",
+  es:{ t:"📜 Poema: La puerta de diciembre", c:`Una puerta bajo la nieve
+guarda un secreto tranquilo:
+huele a pan, a leña y a luz
+y a un hogar que está cerca.
+
+No llames fuerte, que el invierno
+duerme detrás del cristal.
+Basta una mano pequeña
+para que empiece la Navidad.` },
+  de:{ t:"📜 Gedicht: Die Dezembertür", c:`Eine Tür im tiefen Schnee
+hütet ein stilles Geheimnis:
+Sie duftet nach Brot, nach Holz und Licht
+und nach einem Zuhause ganz nah.
+
+Klopf nicht zu laut, der Winter
+schläft hinter dem Fenster.
+Eine kleine Hand genügt,
+damit das Weihnachtsfest beginnt.` } },
+
+{ lugar:"Laufenberg, Suiza 2026",
+  es:{ t:"🍪 Receta: Lebkuchen (pan de especias alemán)", c:`Ingredientes (unas 20 piezas):
+- 250 g de miel
+- 100 g de azúcar moreno
+- 100 g de mantequilla
+- 500 g de harina
+- 1 huevo
+- 2 cdtas. de levadura química
+- 2 cdtas. de canela, 1 de clavo molido, 1 de jengibre, ½ de nuez moscada
+- 50 g de almendra molida
+
+Preparación:
+1. Calienta la miel, el azúcar y la mantequilla hasta que se fundan. Deja templar.
+2. Mezcla la harina, la levadura, las especias y la almendra. Añade el huevo y la miel templada.
+3. Amasa, envuelve y deja reposar 2 horas en la nevera.
+4. Estira a 1 cm, corta y hornea a 180 °C unos 12 minutos.
+5. Decora con glaseado de azúcar o chocolate.` },
+  de:{ t:"🍪 Rezept: Lebkuchen", c:`Zutaten (ca. 20 Stück):
+- 250 g Honig
+- 100 g brauner Zucker
+- 100 g Butter
+- 500 g Mehl
+- 1 Ei
+- 2 TL Backpulver
+- 2 TL Zimt, 1 TL gemahlene Nelken, 1 TL Ingwer, ½ TL Muskat
+- 50 g gemahlene Mandeln
+
+Zubereitung:
+1. Honig, Zucker und Butter erhitzen, bis alles geschmolzen ist. Abkühlen lassen.
+2. Mehl, Backpulver, Gewürze und Mandeln mischen. Ei und lauwarme Honigmischung dazugeben.
+3. Zu einem Teig kneten, einwickeln und 2 Stunden kühl stellen.
+4. 1 cm dick ausrollen, ausstechen und bei 180 °C etwa 12 Minuten backen.
+5. Mit Zuckerguss oder Schokolade verzieren.` } },
+
+{ lugar:"Berlín, 2024",
+  es:{ t:"📖 Historia: La puerta que casi no abro", c:`Llegamos a Berlín bajo la lluvia, sin reserva y con las maletas empapadas.
+Entonces vi una puerta de color marrón llena de grafitis].
+Me detuve a fotografiarla y, de pronto, alguien abrió y nos dijo -entren, entren antes de que se empapen más-. Cuando explicamos cuál era el hotel que estábamos buscando, nos dijo que era a la vuelta y nos acompañaría.
+Aquel día aprendí que nunca juzgues a quien vive o pueda salir detrás de esa puerta, seguro solo quiere ayudar.
+
+Desde entonces, cada vez que veo una puerta así me pregunto qué historia guarda dentro.` },
+  de:{ t:"📖 Geschichte: Die Tür, die ich fast nicht geöffnet hätte", c:`Wir kamen bei strömendem Regen in [Stadt] an, ohne Reservierung und mit durchnässten Koffern.
+Da sah ich eine [Farbe] Tür mit [Detail: Türklopfer, Blumen, Schild].
+Ich blieb stehen, um sie zu fotografieren, und plötzlich [was geschah: jemand öffnete, Musik erklang, ein Nachbar kam].
+An diesem Tag habe ich gelernt, dass [was du gelernt hast].
+
+Seitdem frage ich mich bei jeder solchen Tür, welche Geschichte dahinter wohnt.` } },
+
+{ lugar:"Viena, 2017",
+  es:{ t:"🎵 Oh Tannenbaum", c:`O Tannenbaum, o Tannenbaum,
+wie treu sind deine Blätter!
+Du grünst nicht nur zur Sommerzeit,
+nein auch im Winter, wenn es schneit.
+O Tannenbaum, o Tannenbaum,
+wie treu sind deine Blätter!
+
+(Oh abeto, oh abeto, qué fieles son tus hojas. No solo verdeas en verano, también en invierno cuando nieva.)` },
+  de:{ t:"🎵 O Tannenbaum", c:`O Tannenbaum, o Tannenbaum,
+wie treu sind deine Blätter!
+Du grünst nicht nur zur Sommerzeit,
+nein auch im Winter, wenn es schneit.
+O Tannenbaum, o Tannenbaum,
+wie treu sind deine Blätter!` } },
+
+{ lugar:"Granada, 2015",
+  es:{ t:"🎵 Los peces en el río", c:`Pero mira cómo beben los peces en el río,
+pero mira cómo beben por ver a Dios nacido.
+Beben y beben y vuelven a beber,
+los peces en el río por ver a Dios nacer.
+
+La Virgen se está peinando
+entre cortina y cortina,
+sus cabellos son de oro
+y el peine de plata fina.` },
+  de:{ t:"🎵 Los peces en el río (spanisches Weihnachtslied)", c:`Pero mira cómo beben los peces en el río,
+pero mira cómo beben por ver a Dios nacido.
+Beben y beben y vuelven a beber,
+los peces en el río por ver a Dios nacer.
+
+La Virgen se está peinando
+entre cortina y cortina,
+sus cabellos son de oro
+y el peine de plata fina.
+
+(Schau, wie die Fische im Fluss trinken, um den neugeborenen Gott zu sehen. Maria kämmt sich zwischen den Vorhängen, ihr Haar ist aus Gold und der Kamm aus feinem Silber.)` } },
+
+{ lugar:"Tallin, 2020",
+  es:{ t:"🍪 Receta: Galletas de jengibre", c:`Ingredientes:
+- 300 g de harina
+- 100 g de mantequilla
+- 100 g de azúcar moreno
+- 4 cdas. de miel o melaza
+- 1 huevo
+- 2 cdtas. de jengibre, 1 de canela, ½ de bicarbonato
+
+Preparación:
+1. Mezcla la mantequilla con el azúcar y la miel. Añade el huevo.
+2. Incorpora la harina, las especias y el bicarbonato.
+3. Deja reposar 1 hora en la nevera.
+4. Estira a 5 mm, corta figuras y hornea a 180 °C de 8 a 10 minutos.
+5. Decora con glaseado de clara y azúcar glas.` },
+  de:{ t:"🍪 Rezept: Ingwerplätzchen", c:`Zutaten:
+- 300 g Mehl
+- 100 g Butter
+- 100 g brauner Zucker
+- 4 EL Honig oder Sirup
+- 1 Ei
+- 2 TL Ingwer, 1 TL Zimt, ½ TL Natron
+
+Zubereitung:
+1. Butter mit Zucker und Honig verrühren. Ei dazugeben.
+2. Mehl, Gewürze und Natron unterkneten.
+3. 1 Stunde kühl stellen.
+4. 5 mm dick ausrollen, Figuren ausstechen und bei 180 °C 8 bis 10 Minuten backen.
+5. Mit Eiweißglasur und Puderzucker verzieren.` } },
+
+{ lugar:"Lisboa, 2017",
+  es:{ t:"📜 Poema: Postal de invierno", c:`En la puerta azul de la calle estrecha
+el azulejo cuenta los años.
+Pasa un tranvía, huele a castañas,
+y la ciudad se ajusta la bufanda.
+
+Quien viaja no busca lugares:
+busca puertas que le devuelvan
+la sensación de llegar a casa.` },
+  de:{ t:"📜 Gedicht: Winterpostkarte", c:`An der blauen Tür der schmalen Gasse
+zählt die Kachel die Jahre.
+Eine Straßenbahn fährt vorbei, es riecht nach Maronen,
+und die Stadt rückt ihren Schal zurecht.
+
+Wer reist, sucht keine Orte:
+Er sucht Türen, die ihm das Gefühl
+zurückgeben, nach Hause zu kommen.` } },
+
+{ lugar:"[Lugar], [año]",
+  es:{ t:"📖 Historia: El vecino del número 7", c:`En [ciudad] me alojé en una casa con una puerta [descripción].
+Cada mañana, un vecino llamado [nombre] me saludaba con [gesto o frase].
+Un día me invitó a [café, pastel, cena] y me contó que [anécdota].
+Nunca volví a verlo, pero conservo la foto de aquella puerta como prueba de que a veces los desconocidos nos dan la mejor bienvenida.` },
+  de:{ t:"📖 Geschichte: Der Nachbar von Nummer 7", c:`In [Stadt] wohnte ich in einem Haus mit einer Tür, die [Beschreibung].
+Jeden Morgen grüßte mich ein Nachbar namens [Name] mit [Geste oder Satz].
+Eines Tages lud er mich zu [Kaffee, Kuchen, Abendessen] ein und erzählte mir, dass [Anekdote].
+Ich habe ihn nie wiedergesehen, aber das Foto dieser Tür bewahre ich auf: Manchmal bereiten uns Fremde den schönsten Empfang.` } },
+
+{ lugar:"Estrasburgo, 2018",
+  es:{ t:"🍪 Receta: Bredele de mantequilla", c:`Ingredientes:
+- 250 g de harina
+- 125 g de mantequilla fría
+- 100 g de azúcar
+- 1 huevo
+- Ralladura de limón
+- Una pizca de sal
+
+Preparación:
+1. Mezcla la harina con la mantequilla fría hasta obtener migas.
+2. Añade azúcar, huevo, limón y sal. Forma una masa.
+3. Reposa 1 hora en la nevera.
+4. Estira a 3 mm, corta con moldes y hornea a 180 °C de 8 a 10 minutos.
+5. Se pueden pintar con huevo batido y espolvorear con azúcar.` },
+  de:{ t:"🍪 Rezept: Butterbredele (elsässische Plätzchen)", c:`Zutaten:
+- 250 g Mehl
+- 125 g kalte Butter
+- 100 g Zucker
+- 1 Ei
+- Abrieb einer Zitrone
+- 1 Prise Salz
+
+Zubereitung:
+1. Mehl und kalte Butter zu Streuseln verreiben.
+2. Zucker, Ei, Zitrone und Salz dazugeben und zu einem Teig verkneten.
+3. 1 Stunde kühl stellen.
+4. 3 mm dick ausrollen, ausstechen und bei 180 °C 8 bis 10 Minuten backen.
+5. Mit verquirltem Ei bestreichen und mit Zucker bestreuen.` } },
+
+{ lugar:"Salzburgo, 2019",
+  es:{ t:"🎵 Noche de paz", c:`Noche de paz, noche de amor,
+todo duerme en derredor.
+Entre los astros que esparcen su luz,
+bella, anunciando al niño Jesús,
+brilla la estrella de paz,
+brilla la estrella de paz.
+
+(Stille Nacht se cantó por primera vez en 1818 en una iglesia cerca de Salzburgo.)` },
+  de:{ t:"🎵 Stille Nacht, heilige Nacht", c:`Stille Nacht, heilige Nacht!
+Alles schläft, einsam wacht
+nur das traute, hochheilige Paar.
+Holder Knabe im lockigen Haar,
+schlafe in himmlischer Ruh,
+schlafe in himmlischer Ruh.
+
+(Uraufführung 1818 in Oberndorf bei Salzburg.)` } },
+
+{ lugar:"Oporto, 2016",
+  es:{ t:"📜 Poema: Las puertas de mi memoria", c:`Guardo puertas como otros guardan monedas:
+verdes, rojas, gastadas por la sal,
+con manijas que han visto mil manos
+y números que nadie recuerda ya.
+
+Cada una es una pregunta abierta:
+¿quién vivió aquí? ¿quién esperó detrás?
+Y yo, desde fuera, sonrío
+y sigo mi camino.` },
+  de:{ t:"📜 Gedicht: Die Türen meiner Erinnerung", c:`Ich sammle Türen, wie andere Münzen sammeln:
+grüne, rote, vom Salz gezeichnete,
+mit Klinken, die tausend Hände gesehen haben,
+und Nummern, die niemand mehr kennt.
+
+Jede ist eine offene Frage:
+Wer wohnte hier? Wer wartete dahinter?
+Und ich lächle von draußen
+und gehe meines Weges.` } },
+
+{ lugar:"Copenhague, 2021",
+  es:{ t:"🍪 Receta: Vaniljekranse (coronas de vainilla danesas)", c:`Ingredientes:
+- 250 g de mantequilla
+- 125 g de azúcar
+- 1 huevo
+- 1 cdta. de vainilla
+- 125 g de almendra molida
+- 300 g de harina
+
+Preparación:
+1. Bate la mantequilla con el azúcar y añade el huevo y la vainilla.
+2. Incorpora la almendra y la harina.
+3. Pasa la masa por una manga con boquilla de estrella, formando anillos pequeños.
+4. Hornea a 190 °C de 8 a 10 minutos hasta que estén ligeramente dorados.` },
+  de:{ t:"🍪 Rezept: Vaniljekranse (dänische Vanillekränze)", c:`Zutaten:
+- 250 g Butter
+- 125 g Zucker
+- 1 Ei
+- 1 TL Vanille
+- 125 g gemahlene Mandeln
+- 300 g Mehl
+
+Zubereitung:
+1. Butter mit Zucker schaumig schlagen, Ei und Vanille dazugeben.
+2. Mandeln und Mehl unterarbeiten.
+3. Den Teig mit einem Spritzbeutel mit Sterntülle zu kleinen Ringen spritzen.
+4. Bei 190 °C 8 bis 10 Minuten goldgelb backen.` } },
+
+{ lugar:"[Lugar], [año]",
+  es:{ t:"📖 Historia: Una puerta y un mercado", c:`Era el primer fin de semana de Adviento en [ciudad]. Cerca de la plaza vi una puerta [descripción] decorada con [corona, luces, ramas].
+Dentro, un mercadillo vendía [productos]. Compré [objeto] y el vendedor me dijo [frase].
+Aún conservo [objeto] y cada Navidad me recuerda aquel día.` },
+  de:{ t:"📖 Geschichte: Eine Tür und ein Markt", c:`Es war das erste Adventswochenende in [Stadt]. Nahe dem Platz sah ich eine Tür, [Beschreibung], geschmückt mit [Kranz, Lichtern, Zweigen].
+Dahinter verkaufte ein kleiner Markt [Waren]. Ich kaufte [Gegenstand], und der Verkäufer sagte zu mir: [Satz].
+Ich besitze [Gegenstand] noch heute, und jedes Weihnachten erinnert er mich an diesen Tag.` } },
+
+{ lugar:"Madrid, 2022",
+  es:{ t:"🎵 Ande, ande, ande la Marimorena", c:`Ande, ande, ande, la Marimorena,
+ande, ande, ande, que es la Nochebuena.
+
+En el portal de Belén
+hay estrella, sol y luna,
+la Virgen y San José
+y el niño que está en la cuna.` },
+  de:{ t:"🎵 Ande, ande, ande la Marimorena (spanisches Weihnachtslied)", c:`Ande, ande, ande, la Marimorena,
+ande, ande, ande, que es la Nochebuena.
+
+En el portal de Belén
+hay estrella, sol y luna,
+la Virgen y San José
+y el niño que está en la cuna.
+
+(Im Stall von Bethlehem gibt es Stern, Sonne und Mond, Maria und Josef und das Kind in der Krippe. Heute ist Heiligabend!)` } },
+
+{ lugar:"Budapest, 2018",
+  es:{ t:"📜 Poema: Nieve en el umbral", c:`Cae la nieve sin hacer ruido,
+cubre el umbral, borra el camino.
+Las huellas de los que se fueron
+son ahora un recuerdo blanco.
+
+Pero dentro hay una luz encendida
+que dice, sin palabras:
+"Pasa, aquí hay sitio para ti".` },
+  de:{ t:"📜 Gedicht: Schnee auf der Schwelle", c:`Der Schnee fällt ohne ein Geräusch,
+bedeckt die Schwelle, löscht den Weg.
+Die Spuren derer, die gegangen sind,
+sind nun eine weiße Erinnerung.
+
+Doch drinnen brennt ein Licht,
+das ohne Worte sagt:
+„Komm herein, hier ist Platz für dich.“` } },
+
+{ lugar:"Ámsterdam, 2017",
+  es:{ t:"🍪 Receta: Speculoos", c:`Ingredientes:
+- 250 g de harina
+- 150 g de mantequilla
+- 150 g de azúcar moreno
+- 2 cdas. de leche
+- 2 cdtas. de canela, 1 de jengibre, ½ de clavo y ½ de nuez moscada
+- ½ cdta. de bicarbonato
+
+Preparación:
+1. Mezcla todo hasta formar una masa.
+2. Reposa 2 horas en la nevera.
+3. Estira a 4 mm, corta y hornea a 180 °C unos 12 minutos.
+4. Déjalas enfriar: se endurecen al enfriarse.` },
+  de:{ t:"🍪 Rezept: Spekulatius", c:`Zutaten:
+- 250 g Mehl
+- 150 g Butter
+- 150 g brauner Zucker
+- 2 EL Milch
+- 2 TL Zimt, 1 TL Ingwer, ½ TL Nelken und ½ TL Muskat
+- ½ TL Natron
+
+Zubereitung:
+1. Alle Zutaten zu einem Teig verkneten.
+2. 2 Stunden kühl stellen.
+3. 4 mm dick ausrollen, ausstechen und bei 180 °C etwa 12 Minuten backen.
+4. Abkühlen lassen: Sie werden beim Abkühlen knusprig.` } },
+
+{ lugar:"[Lugar], [año]",
+  es:{ t:"📖 Historia: La puerta que no estaba en el mapa", c:`Buscando [sitio], nos perdimos en [barrio]. Al final de un callejón apareció una puerta [descripción] que no figuraba en ninguna guía.
+Se abrió y salió [persona o animal], que nos indicó el camino y nos regaló [detalle].
+Esa tarde fue la mejor del viaje, y todo gracias a haberse perdido.` },
+  de:{ t:"📖 Geschichte: Die Tür, die nicht auf der Karte stand", c:`Auf der Suche nach [Ort] verirrten wir uns in [Viertel]. Am Ende einer Gasse tauchte eine Tür auf, [Beschreibung], die in keinem Reiseführer stand.
+Sie ging auf, und heraus kam [Person oder Tier], zeigte uns den Weg und schenkte uns [Detail].
+Dieser Nachmittag war der schönste der Reise, und das nur, weil wir uns verlaufen hatten.` } },
+
+{ lugar:"Nueva York, 2015",
+  es:{ t:"🎵 Jingle Bells", c:`Dashing through the snow
+in a one-horse open sleigh,
+o'er the fields we go,
+laughing all the way.
+
+Jingle bells, jingle bells,
+jingle all the way!
+Oh, what fun it is to ride
+in a one-horse open sleigh!` },
+  de:{ t:"🎵 Jingle Bells", c:`Dashing through the snow
+in a one-horse open sleigh,
+o'er the fields we go,
+laughing all the way.
+
+Jingle bells, jingle bells,
+jingle all the way!
+Oh, what fun it is to ride
+in a one-horse open sleigh!
+
+(Im Schlitten durch den Schnee, über die Felder, lachend den ganzen Weg!)` } },
+
+{ lugar:"Cuzco, 2014",
+  es:{ t:"🍪 Receta: Alfajores navideños", c:`Ingredientes:
+- 200 g de maicena
+- 100 g de harina
+- 150 g de mantequilla
+- 80 g de azúcar glas
+- 2 yemas
+- 1 cdta. de levadura química
+- Dulce de leche y coco rallado
+
+Preparación:
+1. Bate la mantequilla con el azúcar y las yemas.
+2. Añade maicena, harina y levadura. Reposa 30 minutos.
+3. Estira a 5 mm, corta redondos y hornea a 170 °C de 10 a 12 minutos.
+4. Une las galletas de dos en dos con dulce de leche y pasa los bordes por coco.` },
+  de:{ t:"🍪 Rezept: Weihnachts-Alfajores (Südamerika)", c:`Zutaten:
+- 200 g Speisestärke
+- 100 g Mehl
+- 150 g Butter
+- 80 g Puderzucker
+- 2 Eigelb
+- 1 TL Backpulver
+- Dulce de leche und Kokosraspeln
+
+Zubereitung:
+1. Butter mit Puderzucker und Eigelb schaumig schlagen.
+2. Stärke, Mehl und Backpulver dazugeben. 30 Minuten ruhen lassen.
+3. 5 mm dick ausrollen, Kreise ausstechen und bei 170 °C 10 bis 12 Minuten backen.
+4. Je zwei Kekse mit Dulce de leche zusammensetzen und die Ränder in Kokosraspeln wälzen.` } },
+
+{ lugar:"Roma, 2019",
+  es:{ t:"📜 Poema: Todas las puertas llevan a casa", c:`Hay puertas que se abren al mar,
+otras al bosque, otras al pan.
+Hay puertas que nadie ha cruzado
+y puertas que no se cierran jamás.
+
+Pero la puerta que importa esta noche
+es la de quien te espera.
+Ábrela, entra y siéntate:
+la mesa ya está puesta.` },
+  de:{ t:"📜 Gedicht: Alle Türen führen nach Hause", c:`Manche Türen öffnen sich zum Meer,
+andere zum Wald, andere zum Brot.
+Manche hat nie jemand durchschritten,
+und manche schließen sich nie.
+
+Doch die Tür, auf die es heute Nacht ankommt,
+ist die, hinter der man dich erwartet.
+Öffne sie, tritt ein und setz dich:
+Der Tisch ist schon gedeckt.` } },
+
+{ lugar:"Mi casa, hoy",
+  es:{ t:"🎁 Mi mensaje de Nochebuena", c:`Has abierto 24 puertas y recorrido muchos lugares sin salir de casa.
+Cada puerta fue un recuerdo y cada recuerdo, un regalo.
+
+Gracias por acompañarme en este viaje.
+Esta noche, la última puerta es la de tu casa: ábrela y quédate con quienes quieres.
+
+¡Feliz Navidad! 🎄` },
+  de:{ t:"🎁 Meine Botschaft zum Heiligabend", c:`Du hast 24 Türen geöffnet und viele Orte bereist, ohne das Haus zu verlassen.
+Jede Tür war eine Erinnerung und jede Erinnerung ein Geschenk.
+
+Danke, dass du mich auf dieser Reise begleitet hast.
+Heute Abend ist die letzte Tür die deiner eigenen Haustür: Öffne sie und bleib bei denen, die du liebst.
+
+Frohe Weihnachten! 🎄` } }
+];
+// ==========================
+
+let lang = localStorage.getItem("lang") || (navigator.language.startsWith("de") ? "de" : "es");
+const test = new URLSearchParams(location.search).has("test"); // index.html?test para probar
+
+function disponible(n) {
+  if (test) return true;
+  const hoy = new Date();
+  const año = hoy.getFullYear();
+  if (año > AÑO) return true;
+  if (año < AÑO) return false;
+  return hoy.getMonth() === 11 && hoy.getDate() >= n;
+}
+
+const grid = document.getElementById("grid");
+const modal = document.getElementById("modal");
+const caja = document.getElementById("caja");
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem("lang", l);
+  document.documentElement.lang = l;
+  document.title = UI[l].h1.replace(/🎄/g, "").trim();
+  document.getElementById("titulo").textContent = UI[l].h1;
+  document.getElementById("sub").textContent = UI[l].sub;
+  document.getElementById("b-es").className = l === "es" ? "activo" : "";
+  document.getElementById("b-de").className = l === "de" ? "activo" : "";
+  cerrar();
+}
+
+for (let n = 1; n <= 24; n++) {
+  const d = document.createElement("div");
+  d.className = "puerta" + (disponible(n) ? "" : " cerrada");
+  d.innerHTML = `<img src="fotos/${n}.jpg" alt="${n}"><span class="num">${n}</span>`;
+  d.onclick = () => abrir(n);
+  grid.appendChild(d);
+}
+
+function abrir(n) {
+  if (!disponible(n)) { alert(UI[lang].pronto(n)); return; }
+  const p = puertas[n-1];
+  if (!p) { alert(UI[lang].vacia); return; }
+  const x = p[lang];
+  let html = `<img src="fotos/${n}.jpg"><h2>${x.t}</h2><small>📍 ${p.lugar}</small><br><br>${x.c}`;
+  if (p.audio) html += `<br><audio controls src="${p.audio}" style="width:100%"></audio>`;
+  if (p.youtube) html += `<br><iframe src="https://www.youtube.com/embed/${p.youtube}" allowfullscreen></iframe>`;
+  caja.innerHTML = html + `<br><button onclick="cerrar()">${UI[lang].cerrar}</button>`;
+  modal.style.display = "flex";
+}
+function cerrar() { modal.style.display = "none"; caja.innerHTML = ""; }
+modal.onclick = e => { if (e.target === modal) cerrar(); };
+
+setLang(lang);
+</script>
+</body>
+</html>
