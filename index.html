@@ -532,7 +532,7 @@ function setLang(l) {
 for (let n = 1; n <= 24; n++) {
   const d = document.createElement("div");
   d.className = "puerta" + (disponible(n) ? "" : " cerrada");
-  d.innerHTML = `<img src="fotos/${n}.jpg" alt="${n}"><span class="num">${n}</span>`;
+  d.innerHTML = `<img src="${n}.jpg" alt="${n}"><span class="num">${n}</span>`;
   d.onclick = () => abrir(n);
   grid.appendChild(d);
 }
@@ -542,7 +542,7 @@ function abrir(n) {
   const p = puertas[n-1];
   if (!p) { alert(UI[lang].vacia); return; }
   const x = p[lang];
-  let html = `<img src="fotos/${n}.jpg"><h2>${x.t}</h2><small>📍 ${p.lugar}</small><br><br>${x.c}`;
+  let html = `<img src="${n}.jpg"><h2>${x.t}</h2><small>📍 ${p.lugar}</small><br><br>${x.c}`;
   if (p.audio) html += `<br><audio controls src="${p.audio}" style="width:100%"></audio>`;
   if (p.youtube) html += `<br><iframe src="https://www.youtube.com/embed/${p.youtube}" allowfullscreen></iframe>`;
   caja.innerHTML = html + `<br><button onclick="cerrar()">${UI[lang].cerrar}</button>`;
