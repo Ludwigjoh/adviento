@@ -51,7 +51,8 @@ const UI = {
 // lugar: cámbialo por el real. Cada puerta tiene versión es y de (t = título, c = contenido).
 // Opcional: audio:"audio/1.mp3" para añadir una canción en MP3.
 const puertas = [
-{ lugar:"Antigua, Guatemala 2016",
+{ lugar:"Antigua, Guatemala 2026",
+  audio:"1.mp3",
   es:{ t:"🎵 Campana sobre campana", c:`Campana sobre campana,
 y sobre campana una,
 asómate a la ventana,
@@ -140,6 +141,7 @@ An diesem Tag habe ich gelernt, dass man niemals darüber urteilen sollte, wer h
 Seitdem frage ich mich bei jeder solchen Tür, welche Geschichte dahinter wohnt.` } },
 
 { lugar:"Florencia, 2026",
+  audio:"5.mp3",
   es:{ t:"🎵 Oh Tannenbaum", c:`O Tannenbaum, o Tannenbaum,
 wie treu sind deine Blätter!
 Du grünst nicht nur zur Sommerzeit,
@@ -156,6 +158,7 @@ O Tannenbaum, o Tannenbaum,
 wie treu sind deine Blätter!` } },
 
 { lugar:"Florencia, 2026",
+  audio:"6.mp3",
   es:{ t:"🎵 Los peces en el río", c:`Pero mira cómo beben los peces en el río,
 pero mira cómo beben por ver a Dios nacido.
 Beben y beben y vuelven a beber,
@@ -266,22 +269,29 @@ Zubereitung:
 5. Mit verquirltem Ei bestreichen und mit Zucker bestreuen.` } },
 
 { lugar:"Travemünde, 2021",
-  es:{ t:"🎵 Noche de paz", c:`Noche de paz, noche de amor,
-todo duerme en derredor.
-Entre los astros que esparcen su luz,
-bella, anunciando al niño Jesús,
-brilla la estrella de paz,
-brilla la estrella de paz.
+  audio:"11.mp3",
+  es:{ t:"🎵 Hark! The Herald Angels Sing", c:`Hark! The herald angels sing,
+"Glory to the newborn King;
+Peace on earth and mercy mild,
+God and sinners reconciled!"
 
-(Stille Nacht se cantó por primera vez en 1818 en una iglesia cerca de Salzburgo.)` },
-  de:{ t:"🎵 Stille Nacht, heilige Nacht", c:`Stille Nacht, heilige Nacht!
-Alles schläft, einsam wacht
-nur das traute, hochheilige Paar.
-Holder Knabe im lockigen Haar,
-schlafe in himmlischer Ruh,
-schlafe in himmlischer Ruh.
+Joyful, all ye nations rise,
+join the triumph of the skies;
+with angelic host proclaim,
+"Christ is born in Bethlehem!"
 
-(Uraufführung 1818 in Oberndorf bei Salzburg.)` } },
+(Escuchad, los ángeles cantan: "Gloria al Rey recién nacido; paz en la tierra y misericordia, Dios y los pecadores reconciliados". Naciones, alegraos y uníos al triunfo del cielo; proclamad con los ángeles: "¡Cristo ha nacido en Belén!")` },
+  de:{ t:"🎵 Hark! The Herald Angels Sing (englisches Weihnachtslied)", c:`Hark! The herald angels sing,
+"Glory to the newborn King;
+Peace on earth and mercy mild,
+God and sinners reconciled!"
+
+Joyful, all ye nations rise,
+join the triumph of the skies;
+with angelic host proclaim,
+"Christ is born in Bethlehem!"
+
+(Hört, die Engel singen: "Ehre sei dem neugeborenen König; Friede auf Erden und milde Gnade, Gott und die Sünder sind versöhnt!" Freut euch, ihr Völker, und stimmt in den Triumph des Himmels ein; verkündet mit den Engeln: "Christus ist in Bethlehem geboren!")` } },
 
 { lugar:"Milán, 2026",
   es:{ t:"📜 Poema: Las puertas de mi memoria", c:`Guardo puertas como otros guardan monedas:
@@ -340,6 +350,7 @@ Darin befand sich ein kleiner Markt, auf dem Weihnachtsschmuck verkauft wurde. W
 Wir haben diese Kugeln noch immer und hängen sie jedes Jahr an unseren Baum; jedes Weihnachten erinnert uns das an jenen Tag.` } },
 
 { lugar:"Santorini, 2023",
+  audio:"15.mp3",
   es:{ t:"🎵 Ande, ande, ande la Marimorena", c:`Ande, ande, ande, la Marimorena,
 ande, ande, ande, que es la Nochebuena.
 
@@ -412,6 +423,7 @@ Sie ging auf, und heraus kam [Person oder Tier], zeigte uns den Weg und schenkte
 Dieser Nachmittag war der schönste der Reise, und das nur, weil wir uns verlaufen hatten.` } },
 
 { lugar:"Panamá City, 2026",
+  audio:"19.mp3",
   es:{ t:"🎵 Jingle Bells", c:`Dashing through the snow
 in a one-horse open sleigh,
 o'er the fields we go,
@@ -463,8 +475,6 @@ Zubereitung:
 3. 5 mm dick ausrollen, Kreise ausstechen und bei 170 °C 10 bis 12 Minuten backen.
 4. Je zwei Kekse mit Dulce de leche zusammensetzen und die Ränder in Kokosraspeln wälzen.` } },
 
-
-
 { lugar:"Oaxaca, 2022",
   es:{ t:"📜 Poema: Todas las puertas llevan a casa", c:`Hay puertas que se abren al mar,
 otras al bosque, otras al pan.
@@ -498,6 +508,7 @@ Man sagt, keine Krippe sei fertig, bevor sie jemand liebevoll betrachtet.
 Möge auch du dieses Weihnachten deinen Lieblingsplatz finden und ihn mit derselben Ruhe ansehen.` } },
 
 { lugar:"Lübeck, 2021",
+  audio:"21.mp3",
   es:{ t:"🎶 Villancico: Noche de paz", c:`Noche de paz, noche de amor,
 todo duerme en derredor.
 Entre los astros que esparcen su luz,
@@ -509,7 +520,8 @@ alles schläft, einsam wacht
 nur das traute, hochheilige Paar.
 Holder Knabe im lockigen Haar,
 schlaf in himmlischer Ruh,
-schlaf in himmlischer Ruh.` } },
+schlaf in himmlischer Ruh.`
+(Uraufführung 1818 in Oberndorf bei Salzburg.)` } },
 
 { lugar:"Antigua, 2026",
   es:{ t:"🎁 Nuestro mensaje de Nochebuena", c:`Has abierto 24 puertas y recorrido muchos lugares sin salir de casa.
